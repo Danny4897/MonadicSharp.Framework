@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'MonadicSharp.Framework',
-  description: 'Enterprise-grade AI agent infrastructure for .NET 8 — Railway-Oriented Programming at scale.',
+  description: 'Enterprise-grade AI agent infrastructure for .NET 8, 10 and 11 — Railway-Oriented Programming at scale.',
   base: '/MonadicSharp.Framework/',
   cleanUrls: true,
   ignoreDeadLinks: true,

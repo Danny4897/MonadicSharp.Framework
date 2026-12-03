@@ -1,11 +1,11 @@
 # Getting Started
 
-MonadicSharp.Framework is a suite of six focused NuGet packages that extend [MonadicSharp](https://danny4897.github.io/MonadicSharp/) with enterprise-grade infrastructure for AI agents running on .NET 8.
+MonadicSharp.Framework is a suite of six focused NuGet packages that extend [MonadicSharp](https://danny4897.github.io/MonadicSharp/) with enterprise-grade infrastructure for AI agents running on .NET 8, .NET 10 or .NET 11.
 
 ## Prerequisites
 
-- .NET 8.0 or higher
-- [MonadicSharp](https://www.nuget.org/packages/MonadicSharp) core package
+- Package targets: .NET 8, .NET 10 and .NET 11.
+- [MonadicSharp](https://www.nuget.org/packages/MonadicSharp) core package, 1.6.0 or later
 
 ## Install
 
@@ -16,12 +16,12 @@ Install the full framework meta-package, or pick only the packages you need:
 dotnet add package MonadicSharp.Framework
 
 # Or individual packages
-dotnet add package MonadicSharp.Framework.Agents
-dotnet add package MonadicSharp.Framework.Security
-dotnet add package MonadicSharp.Framework.Telemetry
-dotnet add package MonadicSharp.Framework.Http
-dotnet add package MonadicSharp.Framework.Persistence
-dotnet add package MonadicSharp.Framework.Caching
+dotnet add package MonadicSharp.Agents
+dotnet add package MonadicSharp.Security
+dotnet add package MonadicSharp.Telemetry
+dotnet add package MonadicSharp.Http
+dotnet add package MonadicSharp.Persistence
+dotnet add package MonadicSharp.Caching
 ```
 
 ## Configure with Dependency Injection
