@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <PackageId>MonadicSharp.Framework</PackageId>
-    <PackageVersion>1.0.0</PackageVersion>
+    <PackageVersion>1.1.0</PackageVersion>
     <Description>Meta-package for the MonadicSharp Framework — install this single package to get Agents, Caching, Http, Persistence, Security, and Telemetry in one shot. For à-la-carte usage, reference individual MonadicSharp.* packages instead.</Description>
     <PackageTags>monadic;framework;ai;agents;caching;http;persistence;security;telemetry;railway-oriented-programming;result</PackageTags>
     <PackageReleaseNotes>v1.0.0: Initial release — bundles MonadicSharp.Agents, Caching, Http, Persistence, Security, and Telemetry.</PackageReleaseNotes>

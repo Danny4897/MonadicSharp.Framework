@@ -1,17 +1,27 @@
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace MonadicSharp.Persistence.Tests;
 
 public class EfCoreUnitOfWorkTests : IAsyncDisposable
 {
+    private readonly SqliteConnection _connection;
     private readonly TestDbContext _context;
     private readonly Implementations.EfCoreRepository<TestProduct, int> _repository;
     private readonly Implementations.EfCoreUnitOfWork _uow;
 
     public EfCoreUnitOfWorkTests()
     {
-        _context = TestFactory.CreateDbContext();
+        // The InMemory provider cannot test relational transaction behavior.
+        _connection = new SqliteConnection("Data Source=:memory:");
+        _connection.Open();
+        var options = new DbContextOptionsBuilder<TestDbContext>()
+            .UseSqlite(_connection)
+            .Options;
+        _context = new TestDbContext(options);
+        _context.Database.EnsureCreated();
         _repository = TestFactory.CreateRepository(_context);
         _uow = TestFactory.CreateUnitOfWork(_context);
     }
@@ -47,6 +57,7 @@ public class EfCoreUnitOfWorkTests : IAsyncDisposable
 
         var commitResult = await _uow.CommitTransactionAsync();
         commitResult.IsSuccess.Should().BeTrue();
+        (await _context.Products.AsNoTracking().AnyAsync(p => p.Id == 2)).Should().BeTrue();
     }
 
     [Fact]
@@ -88,10 +99,12 @@ public class EfCoreUnitOfWorkTests : IAsyncDisposable
 
         var rollbackResult = await _uow.RollbackTransactionAsync();
         rollbackResult.IsSuccess.Should().BeTrue();
+        (await _context.Products.AsNoTracking().AnyAsync(p => p.Id == 3)).Should().BeFalse();
     }
 
     public async ValueTask DisposeAsync()
     {
         await _uow.DisposeAsync();
+        await _connection.DisposeAsync();
     }
 }
