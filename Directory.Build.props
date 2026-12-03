@@ -1,10 +1,22 @@
 <Project>
   <PropertyGroup>
     <FrameworkVersion>1.0.0</FrameworkVersion>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
+    <EfCoreVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.34</EfCoreVersion>
+    <EfCoreVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.15</EfCoreVersion>
+    <EfCoreVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.0</EfCoreVersion>
+    <ExtensionsAbstractionsVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.2</ExtensionsAbstractionsVersion>
+    <ExtensionsAbstractionsVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.15</ExtensionsAbstractionsVersion>
+    <ExtensionsAbstractionsVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.0</ExtensionsAbstractionsVersion>
+    <CacheAbstractionsVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.0</CacheAbstractionsVersion>
+    <CacheAbstractionsVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.15</CacheAbstractionsVersion>
+    <CacheAbstractionsVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.0</CacheAbstractionsVersion>
+    <CacheMemoryVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.1</CacheMemoryVersion>
+    <CacheMemoryVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.15</CacheMemoryVersion>
+    <CacheMemoryVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.0</CacheMemoryVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <LangVersion>12</LangVersion>
+
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
