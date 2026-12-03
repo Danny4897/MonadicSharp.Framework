@@ -30,9 +30,9 @@ jobs:
         run: dotnet build --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test --no-build --configuration Release --verbosity normal \
-               --results-directory ./test-results \
-               --logger "trx;LogFileName=results.trx"
+        run: |
+          dotnet test MonadicSharp.Framework.sln --no-build --configuration Release \
+            --verbosity normal --results-directory ./test-results --logger trx
 
       - name: Upload test results
         uses: actions/upload-artifact@v4

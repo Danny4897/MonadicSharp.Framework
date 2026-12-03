@@ -14,7 +14,7 @@ jobs:
     name: Pack & Publish
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     steps:
@@ -39,10 +39,11 @@ jobs:
         run: dotnet restore
 
       - name: Build Release
-        run: dotnet build --no-restore --configuration Release \
-               /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
-               /p:AssemblyVersion=${{ steps.version.outputs.VERSION }} \
-               /p:FileVersion=${{ steps.version.outputs.VERSION }}
+        run: |
+          dotnet build --no-restore --configuration Release \
+            /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            /p:AssemblyVersion=${{ steps.version.outputs.VERSION }} \
+            /p:FileVersion=${{ steps.version.outputs.VERSION }}
 
       # ── Test before publish ──────────────────────────────────────────────────
       - name: Test
@@ -50,40 +51,53 @@ jobs:
 
       # ── Pack each project ────────────────────────────────────────────────────
       - name: Pack MonadicSharp.Agents
-        run: dotnet pack src/MonadicSharp.Agents/MonadicSharp.Agents.csproj \
-               --no-build --configuration Release \
-               /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
-               --output ./nupkgs
+        run: |
+          dotnet pack src/MonadicSharp.Agents/MonadicSharp.Agents.csproj \
+            --no-build --configuration Release \
+            /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
 
       - name: Pack MonadicSharp.Security
-        run: dotnet pack src/MonadicSharp.Security/MonadicSharp.Security.csproj \
-               --no-build --configuration Release \
-               /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
-               --output ./nupkgs
+        run: |
+          dotnet pack src/MonadicSharp.Security/MonadicSharp.Security.csproj \
+            --no-build --configuration Release \
+            /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
 
       - name: Pack MonadicSharp.Telemetry
-        run: dotnet pack src/MonadicSharp.Telemetry/MonadicSharp.Telemetry.csproj \
-               --no-build --configuration Release \
-               /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
-               --output ./nupkgs
+        run: |
+          dotnet pack src/MonadicSharp.Telemetry/MonadicSharp.Telemetry.csproj \
+            --no-build --configuration Release \
+            /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
 
       - name: Pack MonadicSharp.Caching
-        run: dotnet pack src/MonadicSharp.Caching/MonadicSharp.Caching.csproj \
-               --no-build --configuration Release \
-               /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
-               --output ./nupkgs
+        run: |
+          dotnet pack src/MonadicSharp.Caching/MonadicSharp.Caching.csproj \
+            --no-build --configuration Release \
+            /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
 
       - name: Pack MonadicSharp.Http
-        run: dotnet pack src/MonadicSharp.Http/MonadicSharp.Http.csproj \
-               --no-build --configuration Release \
-               /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
-               --output ./nupkgs
+        run: |
+          dotnet pack src/MonadicSharp.Http/MonadicSharp.Http.csproj \
+            --no-build --configuration Release \
+            /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
 
       - name: Pack MonadicSharp.Persistence
-        run: dotnet pack src/MonadicSharp.Persistence/MonadicSharp.Persistence.csproj \
-               --no-build --configuration Release \
-               /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
-               --output ./nupkgs
+        run: |
+          dotnet pack src/MonadicSharp.Persistence/MonadicSharp.Persistence.csproj \
+            --no-build --configuration Release \
+            /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+
+      - name: Pack MonadicSharp.Framework
+        run: |
+          dotnet pack src/MonadicSharp.Framework/MonadicSharp.Framework.csproj \
+            --no-build --configuration Release \
+            /p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
 
       # ── Upload packed artifacts ───────────────────────────────────────────────
       - name: Upload NuGet packages
@@ -94,22 +108,23 @@ jobs:
 
       # ── Publish to NuGet.org ─────────────────────────────────────────────────
       - name: Push to NuGet.org
-        run: dotnet nuget push ./nupkgs/*.nupkg \
-               --api-key ${{ secrets.NUGET_API_KEY }} \
-               --source https://api.nuget.org/v3/index.json \
-               --skip-duplicate
+        run: |
+          for name in Agents Caching Http Persistence Security Telemetry Framework; do
+            dotnet nuget push "./nupkgs/MonadicSharp.$name.$VERSION.nupkg" \
+              --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          VERSION: ${{ steps.version.outputs.VERSION }}
 
       # ── Publish symbols (.snupkg) ─────────────────────────────────────────────
       - name: Push symbols to NuGet.org
         run: |
-          if ls ./nupkgs/*.snupkg 1> /dev/null 2>&1; then
-            dotnet nuget push ./nupkgs/*.snupkg \
-              --api-key ${{ secrets.NUGET_API_KEY }} \
-              --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate
-          fi
+          shopt -s nullglob
+          for package in ./nupkgs/*.snupkg; do
+            dotnet nuget push "$package" --api-key "$NUGET_API_KEY" \
+              --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
 
@@ -128,5 +143,6 @@ jobs:
             - `MonadicSharp.Caching` ${{ steps.version.outputs.VERSION }}
             - `MonadicSharp.Http` ${{ steps.version.outputs.VERSION }}
             - `MonadicSharp.Persistence` ${{ steps.version.outputs.VERSION }}
+            - `MonadicSharp.Framework` ${{ steps.version.outputs.VERSION }}
           files: ./nupkgs/*.nupkg
           generate_release_notes: true
